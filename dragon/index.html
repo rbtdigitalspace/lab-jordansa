@@ -1,1 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragón Legendario 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #07060c; }
+  #dragon-stage { position: fixed; inset: 0; cursor: grab; }
+  #dragon-stage:active { cursor: grabbing; }
+  #hint {
+    position: fixed; left: 0; right: 0; bottom: 18px; text-align: center;
+    font: 14px Georgia, serif; color: #c9a45c; opacity: .7; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="dragon-stage"></div>
+<div id="hint">Arrastra para girar · rueda para acercar</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const stage = document.getElementById('dragon-stage');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07060c);
+  scene.fog = new THREE.FogExp2(0x07060c, 0.035);
+
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  stage.appendChild(renderer.domElement);
+
+  /* ---------- Luces ---------- */
+  scene.add(new THREE.AmbientLight(0x3a3050, 0.9));
+  const key = new THREE.DirectionalLight(0xffd9a0, 1.1);
+  key.position.set(6, 10, 8); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x6a5cff, 0.8);
+  rim.position.set(-8, 4, -6); scene.add(rim);
+  const fireLight = new THREE.PointLight(0xff5a1a, 2, 14);
+  scene.add(fireLight);
+
+  /* ---------- Materiales ---------- */
+  const scaleMat = new THREE.MeshStandardMaterial({ color: 0x7a1020, roughness: 0.45, metalness: 0.35, flatShading: true });
+  const bellyMat = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.5, metalness: 0.4, flatShading: true });
+  const hornMat  = new THREE.MeshStandardMaterial({ color: 0xeee2c0, roughness: 0.35, metalness: 0.2 });
+  const wingMat  = new THREE.MeshStandardMaterial({ color: 0x3a0a22, roughness: 0.7, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+  const boneMat  = new THREE.MeshStandardMaterial({ color: 0x5a1020, roughness: 0.4, metalness: 0.3 });
+  const eyeMat   = new THREE.MeshBasicMaterial({ color: 0xffd23a });
+
+  const dragon = new THREE.Group();
+  scene.add(dragon);
+
+  /* ---------- Cuerpo + cuello + cola (segmentos a lo largo de una curva) ---------- */
+  const spine = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.2, 2.9, 0.2),   // cabeza
+    new THREE.Vector3(-0.9, 2.5, 0.0),
+    new THREE.Vector3(-0.3, 1.8, 0),     // cuello
+    new THREE.Vector3(0.3, 1.2, 0),      // pecho
+    new THREE.Vector3(1.4, 1.0, 0),      // lomo
+    new THREE.Vector3(2.6, 0.9, 0),
+    new THREE.Vector3(3.8, 0.7, 0.4),
+    new THREE.Vector3(5.0, 0.5, 1.0),
+    new THREE.Vector3(6.2, 0.7, 0.6),
+    new THREE.Vector3(7.2, 1.3, -0.2)    // punta de la cola
+  ]);
+
+  const SEG = 46;
+  const segs = [];
+  for (let i = 0; i < SEG; i++) {
+    const t = i / (SEG - 1);
+    const p = spine.getPoint(t);
+    // grosor: fino cuello, grueso torso, afilado en cola
+    let r = 0.22 + 0.62 * Math.sin(Math.min(1, t * 1.6) * Math.PI * 0.85) ;
+    if (t > 0.45) r = Math.max(0.05, 0.62 * (1 - (t - 0.45) / 0.55) + 0.04);
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), scaleMat);
+    m.position.copy(p);
+    m.scale.set(1.25, 1, 1);
+    dragon.add(m);
+    segs.push({ m, base: p.clone(), t });
+
+    // placas dorsales
+    if (i % 2 === 0 && i > 1 && r > 0.1) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(r * 0.38, r * 1.5, 4), hornMat);
+      spike.position.set(p.x, p.y + r * 1.0, p.z);
+      spike.rotation.z = -0.25;
+      dragon.add(spike);
+      segs[segs.length - 1].spike = spike;
+    }
+  }
+  // vientre dorado
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.8, 14, 10), bellyMat);
+  belly.position.set(0.9, 0.7, 0); belly.scale.set(1.9, 0.75, 0.75);
+  dragon.add(belly);
+
+  /* ---------- Cabeza ---------- */
+  const head = new THREE.Group();
+  head.position.set(-1.35, 2.95, 0.2);
+  dragon.add(head);
+
+  const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 1), scaleMat);
+  skull.scale.set(1.3, 0.9, 0.95); head.add(skull);
+
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.5), scaleMat);
+  snout.position.set(-0.6, -0.12, 0); head.add(snout);
+
+  const jaw = new THREE.Group(); jaw.position.set(-0.2, -0.28, 0); head.add(jaw);
+  const jawMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.42), bellyMat);
+  jawMesh.position.set(-0.4, 0, 0); jaw.add(jawMesh);
+
+  // dientes
+  for (let s = -1; s <= 1; s += 2) {
+    for (let k = 0; k < 4; k++) {
+      const x = -0.3 - k * 0.2;
+      const up = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.16, 5), hornMat);
+      up.position.set(-0.2 - k * 0.2, -0.32, s * 0.18); up.rotation.x = Math.PI; head.add(up);
+      const lo = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.13, 5), hornMat);
+      lo.position.set(x + 0.1, 0.1, s * 0.16); jaw.add(lo);
+    }
+  }
+  // ojos y cejas
+  for (let s = -1; s <= 1; s += 2) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), eyeMat);
+    eye.position.set(-0.32, 0.14, s * 0.3); head.add(eye);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.1), scaleMat);
+    brow.position.set(-0.3, 0.26, s * 0.3); brow.rotation.z = 0.35; brow.rotation.x = -s * 0.25; head.add(brow);
+    // cuernos curvos
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 1.1, 8), hornMat);
+    horn.position.set(0.55, 0.45, s * 0.28);
+    horn.rotation.z = 1.9; horn.rotation.x = -s * 0.35; head.add(horn);
+    const horn2 = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.5, 6), hornMat);
+    horn2.position.set(0.2, 0.42, s * 0.42);
+    horn2.rotation.z = 0.9; horn2.rotation.x = -s * 0.9; head.add(horn2);
+    // fosas nasales
+    const nos = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff7a2a }));
+    nos.position.set(-1.03, -0.02, s * 0.12); head.add(nos);
+  }
+  // barbas
+  for (let k = 0; k < 3; k++) {
+    const b = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.55, 5), hornMat);
+    b.position.set(-0.55 + k * 0.2, -0.5, 0); b.rotation.z = 0.5; head.add(b);
+  }
+
+  /* ---------- Patas ---------- */
+  function makeLeg(x, z, front) {
+    const g = new THREE.Group(); g.position.set(x, 0.6, z); dragon.add(g);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.9, 7), scaleMat);
+    thigh.position.y = -0.1; thigh.rotation.z = front ? 0.2 : -0.35; g.add(thigh);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.8, 7), scaleMat);
+    shin.position.set(front ? -0.1 : 0.15, -0.8, 0); g.add(shin);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.38), scaleMat);
+    foot.position.set(front ? -0.25 : -0.1, -1.22, 0); g.add(foot);
+    for (let k = -1; k <= 1; k++) {
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.28, 5), hornMat);
+      claw.position.set(front ? -0.58 : -0.43, -1.22, k * 0.13); claw.rotation.z = Math.PI / 2; g.add(claw);
+    }
+  }
+  makeLeg(0.4, 0.55, true);  makeLeg(0.4, -0.55, true);
+  makeLeg(2.3, 0.6, false);  makeLeg(2.3, -0.6, false);
+
+  /* ---------- Alas ---------- */
+  function makeWing(side) {
+    const wing = new THREE.Group();
+    wing.position.set(1.0, 1.7, side * 0.6);
+    dragon.add(wing);
+
+    // puntos del hueso: hombro -> codo -> muñeca y dedos
+    const shoulder = new THREE.Vector3(0, 0, 0);
+    const elbow = new THREE.Vector3(0.6, 1.3, side * 1.3);
+    const wrist = new THREE.Vector3(-0.2, 2.6, side * 3.2);
+    const tips = [
+      new THREE.Vector3(-2.6, 3.0, side * 5.6),
+      new THREE.Vector3(-0.8, 2.2, side * 6.2),
+      new THREE.Vector3(1.6, 1.4, side * 5.2),
+      new THREE.Vector3(3.0, 0.8, side * 3.4)
+    ];
+    function bone(a, b, r) {
+      const d = new THREE.Vector3().subVectors(b, a);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r, d.length(), 6), boneMat);
+      m.position.copy(a).addScaledVector(d, 0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      wing.add(m);
+    }
+    bone(shoulder, elbow, 0.13); bone(elbow, wrist, 0.1);
+    tips.forEach(t => bone(wrist, t, 0.06));
+
+    // membrana entre dedos
+    const verts = [], idx = [];
+    const ring = [shoulder, wrist, ...tips];
+    // fan: muñeca como centro hacia cada par de dedos, y cierre al hombro
+    const pts = [wrist, tips[0], tips[1], tips[2], tips[3], shoulder];
+    pts.forEach(p => verts.push(p.x, p.y, p.z));
+    for (let i = 1; i < pts.length - 1; i++) idx.push(0, i, i + 1);
+    idx.push(0, pts.length - 1, 1);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    wing.add(new THREE.Mesh(geo, wingMat));
+    wing.userData.side = side;
+    return wing;
+  }
+  const wings = [makeWing(1), makeWing(-1)];
+
+  /* ---------- Fuego (partículas) ---------- */
+  const N = 220;
+  const fGeo = new THREE.BufferGeometry();
+  const fPos = new Float32Array(N * 3);
+  const fVel = [], fLife = [];
+  for (let i = 0; i < N; i++) { fVel.push(new THREE.Vector3()); fLife.push(Math.random()); }
+  fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+  const fire = new THREE.Points(fGeo, new THREE.PointsMaterial({
+    size: 0.28, color: 0xff7a1a, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  scene.add(fire);
+
+  /* ---------- Suelo / brasas ---------- */
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(14, 48),
+    new THREE.MeshStandardMaterial({ color: 0x15101c, roughness: 1, flatShading: true })
+  );
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.7; scene.add(ground);
+  const embers = new THREE.Points(
+    new THREE.BufferGeometry().setFromPoints(
+      Array.from({ length: 160 }, () => new THREE.Vector3((Math.random() - .5) * 24, Math.random() * 9, (Math.random() - .5) * 24))
+    ),
+    new THREE.PointsMaterial({ size: 0.05, color: 0xffb060, transparent: true, opacity: .7 })
+  );
+  scene.add(embers);
+
+  /* ---------- Control de cámara (arrastrar + rueda) ---------- */
+  let rotY = 0.5, rotX = 0.15, dist = 13, dragging = false, px = 0, py = 0, auto = true;
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', e => { dragging = true; auto = false; px = e.clientX; py = e.clientY; });
+  addEventListener('pointerup', () => dragging = false);
+  addEventListener('pointermove', e => {
+    if (!dragging) return;
+    rotY -= (e.clientX - px) * 0.008;
+    rotX = Math.max(-0.3, Math.min(1.2, rotX + (e.clientY - py) * 0.006));
+    px = e.clientX; py = e.clientY;
+  });
+  el.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(6, Math.min(24, dist + e.deltaY * 0.01)); }, { passive: false });
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Animación ---------- */
+  const clock = new THREE.Clock();
+  const mouth = new THREE.Vector3();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime() * (reduce ? 0.2 : 1);
+
+    // respiración y flotación
+    dragon.position.y = Math.sin(t * 1.4) * 0.12;
+    segs.forEach(s => {
+      const w = Math.sin(t * 1.6 - s.t * 6) * 0.08 * (0.3 + s.t * 2);
+      s.m.position.set(s.base.x, s.base.y + w, s.base.z + Math.sin(t * 1.2 - s.t * 5) * 0.18 * s.t);
+      if (s.spike) s.spike.position.set(s.m.position.x, s.m.position.y + s.m.geometry.parameters.radius * 1.0, s.m.position.z);
+    });
+
+    // aleteo
+    const flap = Math.sin(t * 2.2) * 0.35;
+    wings.forEach(w => { w.rotation.x = -w.userData.side * flap; });
+
+    // cabeza y mandíbula
+    head.rotation.z = Math.sin(t * 0.8) * 0.05;
+    const breath = (Math.sin(t * 0.7) + 1) / 2;       // 0..1
+    const open = breath > 0.55 ? (breath - 0.55) / 0.45 : 0;
+    jaw.rotation.z = -open * 0.55;
+
+    // fuego desde la boca
+    head.updateMatrixWorld();
+    mouth.set(-1.1, -0.15, 0).applyMatrix4(head.matrixWorld);
+    fireLight.position.copy(mouth);
+    fireLight.intensity = 0.6 + open * 4;
+    for (let i = 0; i < N; i++) {
+      fLife[i] -= 0.016 * (0.9 + (i % 5) * 0.12);
+      if (fLife[i] <= 0) {
+        fLife[i] = 1;
+        fPos[i*3] = mouth.x; fPos[i*3+1] = mouth.y; fPos[i*3+2] = mouth.z;
+        const s = open > 0.05 ? 1 : 0;
+        fVel[i].set(-(0.08 + Math.random() * 0.1) * s, (Math.random() - 0.3) * 0.03 * s, (Math.random() - 0.5) * 0.06 * s);
+        if (!s) { fPos[i*3+1] = -50; }
+      }
+      fPos[i*3] += fVel[i].x; fPos[i*3+1] += fVel[i].y + 0.004; fPos[i*3+2] += fVel[i].z;
+    }
+    fGeo.attributes.position.needsUpdate = true;
+    fire.material.color.setHSL(0.05 + 0.04 * Math.sin(t * 8), 1, 0.55);
+
+    // cámara orbital
+    if (auto) rotY += 0.003;
+    camera.position.set(
+      Math.sin(rotY) * Math.cos(rotX) * dist + 2,
+      Math.sin(rotX) * dist + 2.2,
+      Math.cos(rotY) * Math.cos(rotX) * dist
+    );
+    camera.lookAt(2.5, 1.6, 0);
+    embers.rotation.y = t * 0.02;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
 
