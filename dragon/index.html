@@ -10,30 +10,30 @@
   canvas { display: block; }
   #hint {
     position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-    color: rgba(255,255,255,0.65); font: 13px 'Courier New', monospace;
+    color: rgba(255,255,255,0.6); font: 12px 'Courier New', monospace;
     text-shadow: 0 2px 10px rgba(0,0,0,0.9);
     pointer-events: none; user-select: none;
-    letter-spacing: 2px; text-align: center; z-index: 10;
+    letter-spacing: 3px; text-align: center; z-index: 10;
   }
   #title {
     position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
-    color: #e8d5ff; font: 800 22px 'Courier New', monospace;
-    text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 40px rgba(160,100,255,0.7);
+    color: #f4dfff; font: 800 20px 'Courier New', monospace;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 40px rgba(160,100,255,0.75);
     pointer-events: none; user-select: none;
-    letter-spacing: 8px; z-index: 10;
+    letter-spacing: 10px; z-index: 10;
     animation: glow 3s ease-in-out infinite;
   }
   @keyframes glow {
-    0%, 100% { text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 40px rgba(160,100,255,0.7); }
-    50% { text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 70px rgba(200,120,255,1); }
+    0%, 100% { text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 40px rgba(160,100,255,0.75); }
+    50% { text-shadow: 0 2px 14px rgba(0,0,0,0.95), 0 0 70px rgba(210,130,255,1); }
   }
   #loading {
     position: fixed; inset: 0; background: #0a0612;
     display: flex; flex-direction: column; gap: 14px;
     align-items: center; justify-content: center;
-    color: #9d7fe8; font: 700 15px 'Courier New', monospace;
+    color: #9d7fe8; font: 700 14px 'Courier New', monospace;
     z-index: 100; transition: opacity 1s;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
   }
   #loading.hidden { opacity: 0; pointer-events: none; }
   .spin {
@@ -46,7 +46,7 @@
 </head>
 <body>
 <div id="title">ENDER DRAGON</div>
-<div id="hint">🖱️ Arrastra para orbitar · Scroll para zoom</div>
+<div id="hint">🖱️ ARRASTRA · SCROLL ZOOM</div>
 <div id="loading"><div class="spin"></div>GENERANDO MUNDO...</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -115,12 +115,12 @@
   sunLight.position.set(-90, 110, -70);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
-  sunLight.shadow.camera.left = -70;
-  sunLight.shadow.camera.right = 70;
-  sunLight.shadow.camera.top = 70;
-  sunLight.shadow.camera.bottom = -70;
+  sunLight.shadow.camera.left = -90;
+  sunLight.shadow.camera.right = 90;
+  sunLight.shadow.camera.top = 90;
+  sunLight.shadow.camera.bottom = -90;
   sunLight.shadow.camera.near = 1;
-  sunLight.shadow.camera.far = 350;
+  sunLight.shadow.camera.far = 400;
   sunLight.shadow.bias = -0.0004;
   scene.add(sunLight);
 
@@ -267,74 +267,387 @@
     scene.add(f);
   }
 
-  /* STEVE */
-  function makeSteveFace() {
+  /* ============================================================
+     JENNY — Rediseño con geometría suave (SIN GRUMOS)
+     Usa CapsuleGeometry, SphereGeometry y cilindros cónicos
+     ============================================================ */
+  function makeJennyFace() {
     const c = document.createElement('canvas');
-    c.width = 8; c.height = 8;
+    c.width = 16; c.height = 16;
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#c68c53'; ctx.fillRect(0,0,8,8);
-    ctx.fillStyle = '#3d2817'; ctx.fillRect(0,0,8,2); ctx.fillRect(0,2,1,1); ctx.fillRect(7,2,1,1);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(1,3,2,1); ctx.fillRect(5,3,2,1);
-    ctx.fillStyle = '#4a7ba8'; ctx.fillRect(2,3,1,1); ctx.fillRect(5,3,1,1);
-    ctx.fillStyle = '#a87040'; ctx.fillRect(3,4,2,1); ctx.fillRect(3,5,1,1);
-    ctx.fillStyle = '#3d2817'; ctx.fillRect(2,6,4,1); ctx.fillRect(3,7,2,1);
+
+    // Piel base
+    ctx.fillStyle = '#f2c8a0';
+    ctx.fillRect(0, 0, 16, 16);
+
+    // Rubor suave en mejillas
+    ctx.fillStyle = '#f0a3a0';
+    ctx.fillRect(2, 10, 3, 2);
+    ctx.fillRect(11, 10, 3, 2);
+
+    // Ceja fina y definida
+    ctx.fillStyle = '#5a3a20';
+    ctx.fillRect(3, 6, 4, 1);
+    ctx.fillRect(9, 6, 4, 1);
+
+    // Ojos almendrados con eyeliner
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(3, 7, 4, 3);
+    ctx.fillRect(9, 7, 4, 3);
+    // Iris verde
+    ctx.fillStyle = '#2d8a5a';
+    ctx.fillRect(4, 8, 2, 2);
+    ctx.fillRect(10, 8, 2, 2);
+    // Pupila
+    ctx.fillStyle = '#0a1a10';
+    ctx.fillRect(5, 8, 1, 2);
+    ctx.fillRect(10, 8, 1, 2);
+    // Brillo
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(4, 8, 1, 1);
+    ctx.fillRect(10, 8, 1, 1);
+    // Eyeliner y pestañas
+    ctx.fillStyle = '#1a0a05';
+    ctx.fillRect(3, 7, 4, 1);
+    ctx.fillRect(9, 7, 4, 1);
+    ctx.fillRect(2, 6, 2, 1);
+    ctx.fillRect(12, 6, 2, 1);
+
+    // Naricita
+    ctx.fillStyle = '#d9a878';
+    ctx.fillRect(7, 10, 2, 1);
+
+    // Labios carnosos
+    ctx.fillStyle = '#c9294f';
+    ctx.fillRect(5, 12, 6, 2);
+    ctx.fillStyle = '#a01a3a';
+    ctx.fillRect(6, 14, 4, 1);
+    ctx.fillStyle = '#e64064';
+    ctx.fillRect(6, 12, 4, 1);
+
     const tex = new THREE.CanvasTexture(c);
-    tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
     return tex;
   }
 
-  function makeSteve() {
+  function makeJenny() {
     const s = new THREE.Group();
-    const skin = 0xc68c53, shirt = 0x00a8a8, pants = 0x4a4ac9, hair = 0x3d2817, shoe = 0x404040;
-    const faceTex = makeSteveFace();
-    const skinMat = new THREE.MeshLambertMaterial({ color: skin });
-    const faceMat = new THREE.MeshLambertMaterial({ map: faceTex });
-    const hairMat = new THREE.MeshLambertMaterial({ color: hair });
-    const shirtMat = new THREE.MeshLambertMaterial({ color: shirt });
-    const pantsMat = new THREE.MeshLambertMaterial({ color: pants });
-    const shoeMat = new THREE.MeshLambertMaterial({ color: shoe });
 
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5),
-      [skinMat, skinMat, hairMat, skinMat, faceMat, skinMat]);
-    head.position.y = 1.75; head.castShadow = true; s.add(head);
+    // Paleta de colores
+    const skinColor = 0xf2c8a0;
+    const skinShadow = 0xd9a878;
+    const hairColor = 0x8a3a1a;      // Castaño rojizo
+    const hairLight = 0xa84a24;      // Brillo del cabello
+    const hairDark = 0x5a2008;       // Sombra profunda
+    const topColor = 0x1a1a20;       // Top negro elegante
+    const topAccent = 0x8a1020;      // Detalle rojo
+    const skirtColor = 0x8a1020;     // Falda roja
+    const skirtDark = 0x5a0810;
+    const shoeColor = 0x0a0a0a;
 
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.75, 0.25), shirtMat);
-    body.position.y = 1.125; body.castShadow = true; s.add(body);
+    const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.72, metalness: 0.02 });
+    const skinShadowMat = new THREE.MeshStandardMaterial({ color: skinShadow, roughness: 0.75, metalness: 0.02 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.55, metalness: 0.05 });
+    const hairLightMat = new THREE.MeshStandardMaterial({ color: hairLight, roughness: 0.5, metalness: 0.08 });
+    const hairDarkMat = new THREE.MeshStandardMaterial({ color: hairDark, roughness: 0.6, metalness: 0.02 });
+    const topMat = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.55, metalness: 0.15 });
+    const topAccentMat = new THREE.MeshStandardMaterial({ color: topAccent, roughness: 0.5, metalness: 0.2 });
+    const skirtMat = new THREE.MeshStandardMaterial({ color: skirtColor, roughness: 0.55, metalness: 0.15 });
+    const skirtDarkMat = new THREE.MeshStandardMaterial({ color: skirtDark, roughness: 0.55, metalness: 0.15 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: shoeColor, roughness: 0.35, metalness: 0.4 });
 
-    function arm(sx) {
+    const faceTex = makeJennyFace();
+    const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.75 });
+
+    /* ---------- CABEZA (elipsoide suave) ---------- */
+    const headGeo = new THREE.SphereGeometry(0.28, 24, 20);
+    headGeo.scale(1, 1.12, 0.95);
+    const head = new THREE.Mesh(headGeo, skinMat);
+    head.position.y = 2.15;
+    head.castShadow = true;
+    s.add(head);
+
+    // Cara frontal con textura (plano ligeramente curvado superpuesto)
+    const faceGeo = new THREE.SphereGeometry(0.281, 24, 20, 0, Math.PI * 2, 0, Math.PI);
+    faceGeo.scale(1, 1.12, 0.95);
+    const faceMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.283, 24, 20, Math.PI * 0.7, Math.PI * 0.6, Math.PI * 0.25, Math.PI * 0.55),
+      faceMat
+    );
+    faceMesh.position.y = 2.15;
+    faceMesh.rotation.y = Math.PI;
+    s.add(faceMesh);
+
+    /* ---------- CABELLO DETALLADO (capas suaves con curvas) ---------- */
+    // Casquete superior (corona)
+    const crownGeo = new THREE.SphereGeometry(0.31, 24, 20, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    crownGeo.scale(1, 1.1, 1.0);
+    const crown = new THREE.Mesh(crownGeo, hairMat);
+    crown.position.y = 2.17;
+    crown.castShadow = true;
+    s.add(crown);
+
+    // Brillo superior del cabello
+    const shineGeo = new THREE.SphereGeometry(0.315, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.3);
+    shineGeo.scale(1, 1.0, 0.9);
+    const shine = new THREE.Mesh(shineGeo, hairLightMat);
+    shine.position.y = 2.22;
+    s.add(shine);
+
+    // Flequillo lateral (mechones suaves)
+    function makeLock(x, y, z, len, rot, mat) {
       const g = new THREE.Group();
-      const u = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.35, 0.25), shirtMat);
-      u.position.y = -0.175; u.castShadow = true; g.add(u);
-      const l = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.4, 0.25), skinMat);
-      l.position.y = -0.55; l.castShadow = true; g.add(l);
-      g.position.set(sx, 1.5, 0); return g;
+      const lockGeo = new THREE.CapsuleGeometry(0.045, len, 8, 12);
+      const lock = new THREE.Mesh(lockGeo, mat);
+      lock.castShadow = true;
+      g.add(lock);
+      g.position.set(x, y, z);
+      g.rotation.z = rot;
+      return g;
     }
-    s.add(arm(-0.375)); s.add(arm(0.375));
+    s.add(makeLock(-0.26, 1.95, 0.12, 0.35, 0.15, hairMat));
+    s.add(makeLock(0.26, 1.95, 0.12, 0.35, -0.15, hairMat));
 
-    function leg(sx) {
+    // Melena trasera larga — 3 capas con volumen
+    const backUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.35, 12, 16), hairMat);
+    backUpper.position.set(0, 1.85, 0.15);
+    backUpper.castShadow = true;
+    s.add(backUpper);
+
+    const backMid = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.5, 12, 16), hairMat);
+    backMid.position.set(0, 1.35, 0.18);
+    backMid.castShadow = true;
+    s.add(backMid);
+
+    const backLower = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.4, 12, 16), hairMat);
+    backLower.position.set(0, 0.92, 0.2);
+    backLower.castShadow = true;
+    s.add(backLower);
+
+    // Puntas del cabello (más oscuras)
+    const tipL = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.25, 8, 12), hairDarkMat);
+    tipL.position.set(-0.1, 0.62, 0.22);
+    tipL.rotation.z = 0.12;
+    tipL.castShadow = true;
+    s.add(tipL);
+
+    const tipR = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.25, 8, 12), hairDarkMat);
+    tipR.position.set(0.1, 0.62, 0.22);
+    tipR.rotation.z = -0.12;
+    tipR.castShadow = true;
+    s.add(tipR);
+
+    // Mechones laterales largos enmarcando el rostro
+    const sideL = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.55, 8, 12), hairMat);
+    sideL.position.set(-0.28, 1.68, 0.05);
+    sideL.rotation.z = 0.08;
+    sideL.castShadow = true;
+    s.add(sideL);
+
+    const sideR = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.55, 8, 12), hairMat);
+    sideR.position.set(0.28, 1.68, 0.05);
+    sideR.rotation.z = -0.08;
+    sideR.castShadow = true;
+    s.add(sideR);
+
+    /* ---------- CUELLO (cilindro suave, esbelto) ---------- */
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.14, 16), skinMat);
+    neck.position.y = 1.83;
+    neck.castShadow = true;
+    s.add(neck);
+
+    /* ---------- TORSO (cintura de avispa — curvatura natural) ---------- */
+    // Hombros
+    const shouldersGeo = new THREE.SphereGeometry(0.24, 20, 16);
+    shouldersGeo.scale(1.15, 0.55, 0.7);
+    const shoulders = new THREE.Mesh(shouldersGeo, skinMat);
+    shoulders.position.y = 1.72;
+    shoulders.castShadow = true;
+    s.add(shoulders);
+
+    // Pecho superior (torso alto)
+    const torsoUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.22, 20), topMat);
+    torsoUpper.position.y = 1.58;
+    torsoUpper.castShadow = true;
+    s.add(torsoUpper);
+
+    // Cintura muy delgada (cilindro cónico invertido)
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.28, 20), topMat);
+    waist.position.y = 1.32;
+    waist.castShadow = true;
+    s.add(waist);
+
+    /* ---------- PECHO VOLUPTUOSO (esferas suaves, no cubos) ---------- */
+    // Base unificada del busto
+    const bustBaseGeo = new THREE.SphereGeometry(0.26, 24, 20);
+    bustBaseGeo.scale(1.1, 0.85, 0.7);
+    const bustBase = new THREE.Mesh(bustBaseGeo, topMat);
+    bustBase.position.set(0, 1.55, 0.08);
+    bustBase.castShadow = true;
+    s.add(bustBase);
+
+    // Busto izquierdo — esfera suave
+    const bustLGeo = new THREE.SphereGeometry(0.17, 24, 20);
+    bustLGeo.scale(1.05, 1.0, 1.05);
+    const bustL = new THREE.Mesh(bustLGeo, topMat);
+    bustL.position.set(-0.15, 1.5, 0.18);
+    bustL.castShadow = true;
+    s.add(bustL);
+
+    // Busto derecho — esfera suave
+    const bustR = new THREE.Mesh(bustLGeo, topMat);
+    bustR.position.set(0.15, 1.5, 0.18);
+    bustR.castShadow = true;
+    s.add(bustR);
+
+    // Escote en V (piel visible entre los bustos)
+    const cleavageGeo = new THREE.ConeGeometry(0.06, 0.14, 12, 1, false, 0, Math.PI * 2);
+    const cleavage = new THREE.Mesh(cleavageGeo, skinMat);
+    cleavage.position.set(0, 1.55, 0.15);
+    cleavage.rotation.x = Math.PI;
+    cleavage.castShadow = true;
+    s.add(cleavage);
+
+    // Detalle rojo del top (línea decorativa)
+    const accent = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.012, 8, 24, Math.PI), topAccentMat);
+    accent.position.set(0, 1.48, 0.16);
+    accent.rotation.x = Math.PI * 0.5;
+    accent.rotation.z = Math.PI;
+    s.add(accent);
+
+    /* ---------- CADERAS Y FALDA (curvas suaves) ---------- */
+    // Cadera — elipsoide ancho
+    const hipGeo = new THREE.SphereGeometry(0.26, 24, 20);
+    hipGeo.scale(1.35, 0.7, 0.85);
+    const hips = new THREE.Mesh(hipGeo, skirtMat);
+    hips.position.y = 1.12;
+    hips.castShadow = true;
+    s.add(hips);
+
+    // Falda corta — cilindro cónico (falda de vuelo)
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.28, 24), skirtMat);
+    skirt.position.y = 0.88;
+    skirt.castShadow = true;
+    s.add(skirt);
+
+    // Borde de la falda (detalle más oscuro)
+    const skirtHem = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.39, 0.05, 24), skirtDarkMat);
+    skirtHem.position.y = 0.73;
+    skirtHem.castShadow = true;
+    s.add(skirtHem);
+
+    // Cinturón de la falda
+    const beltGeo = new THREE.TorusGeometry(0.22, 0.025, 8, 24);
+    const belt = new THREE.Mesh(beltGeo, topAccentMat);
+    belt.position.y = 1.02;
+    belt.rotation.x = Math.PI * 0.5;
+    s.add(belt);
+
+    /* ---------- BRAZOS (cilindros cónicos suaves) ---------- */
+    function makeArm(sideX, side) {
       const g = new THREE.Group();
-      const u = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.375, 0.25), pantsMat);
-      u.position.y = -0.1875; u.castShadow = true; g.add(u);
-      const l = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.375, 0.25), pantsMat);
-      l.position.y = -0.5625; l.castShadow = true; g.add(l);
-      const sh = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.12, 0.28), shoeMat);
-      sh.position.y = -0.81; sh.castShadow = true; g.add(sh);
-      g.position.set(sx, 0.75, 0); return g;
+      // Hombro suave
+      const shoulderGeo = new THREE.SphereGeometry(0.1, 16, 12);
+      const shoulder = new THREE.Mesh(shoulderGeo, skinMat);
+      shoulder.castShadow = true;
+      g.add(shoulder);
+
+      // Brazo superior (cilindro cónico)
+      const upperGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.32, 16);
+      const upper = new THREE.Mesh(upperGeo, skinMat);
+      upper.position.y = -0.2;
+      upper.castShadow = true;
+      g.add(upper);
+
+      // Codo suave
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), skinMat);
+      elbow.position.y = -0.37;
+      elbow.castShadow = true;
+      g.add(elbow);
+
+      // Antebrazo
+      const lowerGeo = new THREE.CylinderGeometry(0.06, 0.048, 0.3, 16);
+      const lower = new THREE.Mesh(lowerGeo, skinMat);
+      lower.position.y = -0.53;
+      lower.castShadow = true;
+      g.add(lower);
+
+      // Mano suave
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), skinMat);
+      hand.position.y = -0.7;
+      hand.castShadow = true;
+      g.add(hand);
+
+      g.position.set(sideX, 1.75, 0);
+      g.rotation.z = side * 0.1;
+      return g;
     }
-    s.add(leg(-0.125)); s.add(leg(0.125));
+    s.add(makeArm(-0.27, 1));
+    s.add(makeArm(0.27, -1));
+
+    /* ---------- PIERNAS (muslo grueso, pantorrilla fina) ---------- */
+    function makeLeg(sideX) {
+      const g = new THREE.Group();
+
+      // Muslo grueso (cilindro cónico invertido)
+      const thighGeo = new THREE.CylinderGeometry(0.13, 0.1, 0.4, 18);
+      const thigh = new THREE.Mesh(thighGeo, skinMat);
+      thigh.position.y = -0.2;
+      thigh.castShadow = true;
+      g.add(thigh);
+
+      // Rodilla suave
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), skinMat);
+      knee.position.y = -0.42;
+      knee.castShadow = true;
+      g.add(knee);
+
+      // Pantorrilla más fina
+      const calfGeo = new THREE.CylinderGeometry(0.085, 0.06, 0.38, 18);
+      const calf = new THREE.Mesh(calfGeo, skinMat);
+      calf.position.y = -0.63;
+      calf.castShadow = true;
+      g.add(calf);
+
+      // Tobillo
+      const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), skinMat);
+      ankle.position.y = -0.83;
+      g.add(ankle);
+
+      // Zapato elegante (tacón)
+      const shoeGeo = new THREE.CapsuleGeometry(0.06, 0.18, 8, 12);
+      const shoe = new THREE.Mesh(shoeGeo, shoeMat);
+      shoe.rotation.x = Math.PI * 0.5;
+      shoe.position.set(0, -0.9, 0.06);
+      shoe.castShadow = true;
+      g.add(shoe);
+
+      // Tacón
+      const heel = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.015, 0.1, 8), shoeMat);
+      heel.position.set(0, -0.98, -0.08);
+      heel.castShadow = true;
+      g.add(heel);
+
+      g.position.set(sideX, 0.87, 0);
+      return g;
+    }
+    s.add(makeLeg(-0.14));
+    s.add(makeLeg(0.14));
+
     return s;
   }
 
-  const steve = makeSteve();
-  const steveY = heightAt(0, 0) + 0.5;
-  steve.position.set(0, steveY, 0);
-  steve.scale.set(3, 3, 3);
-  steve.rotation.y = Math.PI;
-  scene.add(steve);
+  const jenny = makeJenny();
+  const jennyY = heightAt(0, 0) + 0.5;
+  jenny.position.set(0, jennyY, 0);
+  jenny.scale.set(3.2, 3.2, 3.2);
+  jenny.rotation.y = Math.PI;
+  scene.add(jenny);
 
   /* ============================================================
-     DRAGÓN ENDER — REDISEÑO COMPLETO
+     DRAGÓN ENDER
      ============================================================ */
   const dragonMats = {
     body: new THREE.MeshStandardMaterial({ color: 0x1a0828, roughness: 0.55, metalness: 0.45, flatShading: true }),
@@ -356,12 +669,10 @@
     return m;
   }
 
-  /* ALA con membrana real y múltiples huesos */
   function makeWing(side) {
     const wing = new THREE.Group();
     wing.userData.side = side;
 
-    // Coordenadas locales del ala (side multiplica Z)
     const shoulder = new THREE.Vector3(0, 0, 0);
     const elbow    = new THREE.Vector3(1.2, 0.6, side * 3.0);
     const wrist    = new THREE.Vector3(2.2, 1.2, side * 6.8);
@@ -371,25 +682,18 @@
     const f4 = new THREE.Vector3(7.0, 0.1, side * 3.5);
     const hip = new THREE.Vector3(5.0, 0, side * 0.8);
 
-    // Huesos principales del borde de ataque
     wing.add(makeBone(shoulder, elbow, 0.32, dragonMats.bone));
     wing.add(makeBone(elbow, wrist, 0.28, dragonMats.bone));
 
-    // Huesos de los dedos
     [f1, f2, f3, f4].forEach(tip => {
       wing.add(makeBone(wrist, tip, 0.18, dragonMats.bone));
     });
 
-    // Membrana triangulada (abanico desde el hombro)
     const verts = [];
     const indices = [];
     const pts = [shoulder, elbow, wrist, f1, f2, f3, f4, hip];
     pts.forEach(p => verts.push(p.x, p.y, p.z));
-
-    // Abanico desde el hombro (índice 0) hacia cada par consecutivo
-    for (let i = 1; i < pts.length - 1; i++) {
-      indices.push(0, i, i + 1);
-    }
+    for (let i = 1; i < pts.length - 1; i++) indices.push(0, i, i + 1);
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
@@ -401,14 +705,12 @@
     membrane.receiveShadow = true;
     wing.add(membrane);
 
-    // Garra en la punta del ala
     const claw = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.6, 4), dragonMats.spike);
     claw.position.copy(wrist);
     claw.rotation.x = side * 0.4;
     claw.rotation.z = -0.3;
     wing.add(claw);
 
-    // Pequeña garra en el codo
     const elbowSpike = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.4, 4), dragonMats.spike);
     elbowSpike.position.copy(elbow);
     elbowSpike.position.y += 0.3;
@@ -421,7 +723,6 @@
   function makeDragon() {
     const dragon = new THREE.Group();
 
-    /* CUERPO — segmentos cónicos desde el pecho hasta la cola */
     const bodyData = [
       [0,    -0.05, 2.1, 1.7, 1.9],
       [1.4,  -0.10, 1.95, 1.55, 1.75],
@@ -439,7 +740,6 @@
       dragon.add(m);
     });
 
-    /* COLA — grupo animable */
     const tailGroup = new THREE.Group();
     tailGroup.position.set(8.8, -0.25, 0);
     dragon.add(tailGroup);
@@ -458,7 +758,6 @@
       tailGroup.add(m);
     });
 
-    // Aleta terminal de la cola
     const tailFin = new THREE.Group();
     tailFin.position.set(4.2, 0.22, 0);
     const finL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 1.0), dragonMats.membrane);
@@ -472,7 +771,6 @@
     tailFin.add(finR);
     tailGroup.add(tailFin);
 
-    /* CUELLO — segmentos que bajan hacia la cabeza */
     const neckData = [
       [-1.05, 0.25, 1.8, 1.55, 1.6],
       [-2.05, 0.55, 1.55, 1.35, 1.4],
@@ -485,7 +783,6 @@
       dragon.add(m);
     });
 
-    /* CABEZA */
     const head = new THREE.Group();
     head.position.set(-4.0, 1.05, 0);
     dragon.add(head);
@@ -503,7 +800,6 @@
     snoutRidge.position.set(-1.35, 0.3, 0);
     head.add(snoutRidge);
 
-    // Mandíbula animable
     const jaw = new THREE.Group();
     jaw.position.set(-0.5, -0.55, 0);
     head.add(jaw);
@@ -512,7 +808,6 @@
     jawMesh.castShadow = true;
     jaw.add(jawMesh);
 
-    // Dientes
     for (let i = 0; i < 4; i++) {
       for (let s = -1; s <= 1; s += 2) {
         const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.1), dragonMats.teeth);
@@ -524,7 +819,6 @@
       }
     }
 
-    // Ojos brillantes
     [-1, 1].forEach(s => {
       const eye = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.18), dragonMats.eye);
       eye.position.set(-0.5, 0.22, s * 0.65);
@@ -534,7 +828,6 @@
       head.add(eyeGlow);
     });
 
-    // Cuernos curvos hacia atrás
     function makeHorn(baseX, baseY, baseZ, rotZ, rotX, segments, segLen) {
       const hornRoot = new THREE.Group();
       hornRoot.position.set(baseX, baseY, baseZ);
@@ -559,18 +852,15 @@
     }
     makeHorn(0.35, 0.6, 0.5, 0.9, -0.15, 4, 0.4);
     makeHorn(0.35, 0.6, -0.5, 0.9, 0.15, 4, 0.4);
-    // Cuernos pequeños laterales
     makeHorn(0.6, 0.2, 0.65, 1.3, -0.4, 2, 0.28);
     makeHorn(0.6, 0.2, -0.65, 1.3, 0.4, 2, 0.28);
 
-    // Cresta de púas sobre la cabeza
     for (let i = 0; i < 3; i++) {
       const spike = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.34), dragonMats.spike);
       spike.position.set(-0.1 + i * 0.4, 0.75, 0);
       head.add(spike);
     }
 
-    /* PATAS — 4 patas recogidas bajo el cuerpo */
     function makeLeg(x, y, z) {
       const leg = new THREE.Group();
       const upper = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.65, 0.42), dragonMats.body);
@@ -580,7 +870,6 @@
       foot.position.y = -0.42;
       foot.castShadow = true;
       leg.add(foot);
-      // garras
       for (let i = -1; i <= 1; i++) {
         const claw = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 4), dragonMats.spike);
         claw.position.set(-0.28, -0.42, i * 0.15);
@@ -595,7 +884,6 @@
     dragon.add(makeLeg(3.4, -1.15, 0.55));
     dragon.add(makeLeg(3.4, -1.15, -0.55));
 
-    /* PUAS DORSALES */
     const spikePositions = [
       [-3.4, 1.55, 0, 0.5], [-2.6, 1.75, 0, 0.55], [-1.8, 1.85, 0, 0.6],
       [-0.9, 1.75, 0, 0.6], [0.0, 1.6, 0, 0.65], [1.0, 1.45, 0, 0.7],
@@ -609,9 +897,8 @@
       dragon.add(spike);
     });
 
-    /* ALAS */
-    const wingL = makeWing(1);   // derecha (mirando desde cola)
-    const wingR = makeWing(-1);  // izquierda
+    const wingL = makeWing(1);
+    const wingR = makeWing(-1);
     dragon.add(wingL);
     dragon.add(wingR);
 
@@ -626,10 +913,10 @@
   }
 
   const dragon = makeDragon();
-  dragon.scale.set(0.55, 0.55, 0.55);
+  dragon.scale.set(1.3, 1.3, 1.3);
   scene.add(dragon);
 
-  /* PARTÍCULAS Y LUCIÉRNAGAS */
+  /* PARTÍCULAS */
   const fireflyCount = 180;
   const fireflyGeo = new THREE.BufferGeometry();
   const ffPos = new Float32Array(fireflyCount * 3);
@@ -647,7 +934,6 @@
   }));
   scene.add(fireflies);
 
-  // Partículas mágicas alrededor del dragón (estela)
   const trailCount = 60;
   const trailGeo = new THREE.BufferGeometry();
   const trailPos = new Float32Array(trailCount * 3);
@@ -697,44 +983,34 @@
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    // Vuelo circular con balanceo
     const a = t * 0.18;
     const radius = 22;
     dragon.position.x = Math.cos(a) * radius;
     dragon.position.z = Math.sin(a) * radius;
-    dragon.position.y = 16 + Math.sin(t * 0.9) * 2.5;
+    dragon.position.y = 22 + Math.sin(t * 0.9) * 3;
     dragon.rotation.y = -a - Math.PI / 2;
     dragon.rotation.z = Math.sin(t * 0.9) * 0.15;
     dragon.rotation.x = Math.sin(t * 0.6) * 0.08;
 
-    // ALETEO MAJESTUOSO — lento y poderoso
     const flapAngle = -0.15 + Math.sin(t * 2.0) * 0.42;
     const flapLag = -0.15 + Math.sin(t * 2.0 - 0.55) * 0.40;
 
-    // Ala derecha (side=1): rotación directa
-    // Ala izquierda (side=-1): rotación negada (para que ambas suban/bajen juntas)
-    const w0 = dragon.userData.wings[0];
-    const w1 = dragon.userData.wings[1];
-    w0.rotation.x = flapAngle;
-    w1.rotation.x = flapLag;
+    dragon.userData.wings[0].rotation.x = flapAngle;
+    dragon.userData.wings[1].rotation.x = flapLag;
 
-    // Cabeza: movimiento sutil y mandíbula que respira
     dragon.userData.head.rotation.z = Math.sin(t * 0.7) * 0.08;
     dragon.userData.head.rotation.y = Math.sin(t * 0.5) * 0.06;
 
     const breath = (Math.sin(t * 0.9) + 1) / 2;
-    const jawOpen = Math.max(0, breath - 0.55) * 0.7;
-    dragon.userData.jaw.rotation.z = -jawOpen;
+    dragon.userData.jaw.rotation.z = -Math.max(0, breath - 0.55) * 0.7;
 
-    // Cola: ondulación
     dragon.userData.tail.rotation.y = Math.sin(t * 1.6 - 0.4) * 0.22;
     dragon.userData.tail.rotation.z = Math.sin(t * 1.1) * 0.08;
 
-    // Steve: balanceo suave
-    steve.rotation.y = Math.PI + Math.sin(t * 0.5) * 0.15;
-    steve.position.y = steveY + Math.sin(t * 2) * 0.04;
+    // Jenny: balanceo sutil
+    jenny.rotation.y = Math.PI + Math.sin(t * 0.5) * 0.12;
+    jenny.position.y = jennyY + Math.sin(t * 1.8) * 0.03;
 
-    // Luciérnagas
     const ffAttr = fireflies.geometry.attributes.position;
     for (let i = 0; i < fireflyCount; i++) {
       ffAttr.array[i * 3 + 1] += Math.sin(t * 0.8 + ffPhase[i]) * 0.008;
@@ -742,31 +1018,28 @@
     ffAttr.needsUpdate = true;
     fireflies.material.opacity = 0.6 + Math.sin(t * 2) * 0.25;
 
-    // Estela de partículas del dragón
     const tAttr = trail.geometry.attributes.position;
     for (let i = 0; i < trailCount; i++) {
       trailLife[i] -= 0.012;
       if (trailLife[i] <= 0) {
         trailLife[i] = 1;
-        // Nace cerca de la cola del dragón
         const tailWorld = new THREE.Vector3(6, -0.5, 0);
         tailWorld.applyMatrix4(dragon.matrixWorld);
-        tAttr.array[i * 3] = tailWorld.x + (Math.random() - 0.5) * 0.8;
-        tAttr.array[i * 3 + 1] = tailWorld.y + (Math.random() - 0.5) * 0.8;
-        tAttr.array[i * 3 + 2] = tailWorld.z + (Math.random() - 0.5) * 0.8;
+        tAttr.array[i * 3] = tailWorld.x + (Math.random() - 0.5) * 1.2;
+        tAttr.array[i * 3 + 1] = tailWorld.y + (Math.random() - 0.5) * 1.2;
+        tAttr.array[i * 3 + 2] = tailWorld.z + (Math.random() - 0.5) * 1.2;
       }
       tAttr.array[i * 3 + 1] -= 0.02;
     }
     tAttr.needsUpdate = true;
     trail.material.opacity = 0.6 + Math.sin(t * 3) * 0.2;
 
-    // Cámara
     if (autoRotate) targetRotY += 0.0018;
     curRotY += (targetRotY - curRotY) * 0.08;
     curRotX += (targetRotX - curRotX) * 0.08;
     curDist += (targetDist - curDist) * 0.08;
 
-    const cy = 8;
+    const cy = 10;
     camera.position.x = Math.cos(curRotY) * Math.cos(curRotX) * curDist;
     camera.position.y = Math.sin(curRotX) * curDist + cy;
     camera.position.z = Math.sin(curRotY) * Math.cos(curRotX) * curDist;
