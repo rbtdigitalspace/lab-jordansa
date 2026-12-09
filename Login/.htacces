@@ -1,0 +1,9 @@
+ions -Indexes
+
+<Files "config.php">
+    Require all denied
+</Files>
+
+<FilesMatch "\.(sql|log|ini|env)$">
+    Require all denied
+</FilesMatch>
