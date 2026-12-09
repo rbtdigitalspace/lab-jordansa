@@ -1,13 +1,10 @@
 <?php
 declare(strict_types=1);
 
-const DB_HOST = 'localhost';
-const DB_NAME = 'u169073544_auth';
-const DB_USER = 'u169073544_auth';
-const DB_PASS = 'R7!mQ2#vL9@xP4$kN8';
-const MAIL_FROM = 'noreply@rbtdigitalspace.com';
-const APP_NAME = 'Jordansa';
 
+////
+       //Falta las credenciales de la base de datos de phpmyadmin
+///
 function db(): PDO {
     static $pdo = null;
 
