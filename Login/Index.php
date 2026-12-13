@@ -1,7 +1,40 @@
 <?php
 declare(strict_types=1);
+
+// Marca que permite cargar config.php (si alguien abre config.php directo, no hace nada)
+define('APP_BOOT', true);
+
+/* ---------- Ubicación del config.php privado ----------
+ * Está fuera de public_html, en private_html/jordansa/config.php.
+ * Subimos carpeta por carpeta desde aquí hasta encontrarlo, así funciona
+ * sin importar cuántos niveles haya entre este archivo y private_html.
+ */
+const CONFIG_REL = 'private_html/jordansa/config.php';
+
+function config_path(): string {
+    $dir = __DIR__;
+    for ($i = 0; $i < 6; $i++) {
+        $file = $dir . '/' . CONFIG_REL;
+        if (is_file($file)) return $file;
+        $parent = dirname($dir);
+        if ($parent === $dir) break;   // llegamos a la raíz del disco
+        $dir = $parent;
+    }
+    error_log('No se encontró ' . CONFIG_REL);
+    http_response_code(500);
+    exit('Error de configuración.');
+}
+
+// Cookie de sesión más segura: no accesible desde JavaScript, solo por https y sin envío entre sitios
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 session_start();
-require_once __DIR__ . '/config.php';
+require_once config_path();
 
 function e(string $v): string { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
 function go(string $url): never { header('Location: ' . $url); exit; }
@@ -54,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($u) {
             $raw=bin2hex(random_bytes(32)); $hash=hash('sha256',$raw); db()->prepare('DELETE FROM password_resets WHERE user_id=?')->execute([(int)$u['id']]);
             $q=db()->prepare('INSERT INTO password_resets(user_id,token_hash,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 1 HOUR))'); $q->execute([(int)$u['id'],$hash]);
-            $scheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':'http'; $link=$scheme.'://'.($_SERVER['HTTP_HOST']??'jordansa.rbtdigitalspace.com').dirname($_SERVER['SCRIPT_NAME']).'/index.php?action=reset&token='.urlencode($raw);
+            $scheme=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':'http'; $link=$scheme.'://'.($_SERVER['HTTP_HOST']??'jordansa.rbtdigitalspace.com').rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'])),'/').'/index.php?action=reset&token='.urlencode($raw);
             @mail($email,APP_NAME.': restablecer contraseña',"Hola {$u['name']},\n\nAbre este enlace:\n$link\n\nCaduca en 1 hora.",'From: '.MAIL_FROM."\r\nReply-To: ".MAIL_FROM);
         }
     }
