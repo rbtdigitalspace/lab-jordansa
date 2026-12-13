@@ -9,7 +9,7 @@ define('APP_BOOT', true);
  * Subimos carpeta por carpeta desde aquí hasta encontrarlo, así funciona
  * sin importar cuántos niveles haya entre este archivo y private_html.
  */
-const CONFIG_REL = 'private_html/jordansa/config.php';
+const CONFIG_REL = 'private_html/jordansa/Login/config.php';
 
 function config_path(): string {
     $dir = __DIR__;
