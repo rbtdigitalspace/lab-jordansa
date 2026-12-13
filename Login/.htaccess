@@ -1,6 +1,14 @@
+# Al entrar a la carpeta, abrir index.php
+DirectoryIndex index.php
+
+# No mostrar el listado de archivos
 Options -Indexes
 
-# config.php ya no vive aquí, pero si alguien sube una copia por error, queda bloqueada
+# Si alguien entra a Index.php (versión vieja con mayúscula), lo manda a /Login/
+RewriteEngine On
+RewriteRule ^Index\.php$ ./ [R=301,L]
+
+# config.php ya no vive aquí; si se sube una copia por error, queda bloqueada
 <Files "config.php">
     Require all denied
 </Files>
