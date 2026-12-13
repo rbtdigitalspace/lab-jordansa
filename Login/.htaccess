@@ -1,9 +1,11 @@
-ions -Indexes
+Options -Indexes
 
+# config.php ya no vive aquí, pero si alguien sube una copia por error, queda bloqueada
 <Files "config.php">
     Require all denied
 </Files>
 
+# Bloquea volcados de base de datos, logs y archivos de configuración
 <FilesMatch "\.(sql|log|ini|env)$">
     Require all denied
 </FilesMatch>
