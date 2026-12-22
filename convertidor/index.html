@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convertidor de imágenes y audio</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <h1>Convierte tus archivos</h1>
+    <p>Todo se procesa en tu navegador. Tus archivos no se suben a ningún servidor.</p>
+
+    <label id="zona" for="archivos">
+      <strong>Arrastra imágenes o videos MP4</strong>
+      <span>o haz clic para elegirlos</span>
+    </label>
+    <input type="file" id="archivos" accept="image/*,video/mp4" multiple>
+
+    <div class="opciones">
+      <label>Formato de imagen
+        <select id="formato">
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="webp">WebP</option>
+          <option value="gif">GIF</option>
+          <option value="bmp">BMP</option>
+          <option value="tiff">TIFF</option>
+          <option value="tga">TGA</option>
+          <option value="ico">ICO (máx. 256 px)</option>
+        </select>
+      </label>
+      <label>Calidad del MP3
+        <select id="bitrate">
+          <option value="128k">128 kbps</option>
+          <option value="192k" selected>192 kbps</option>
+          <option value="320k">320 kbps</option>
+        </select>
+      </label>
+    </div>
+
+    <button id="convertir" disabled>Convertir</button>
+    <p id="estado" role="status"></p>
+    <ul id="lista"></ul>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/image.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
